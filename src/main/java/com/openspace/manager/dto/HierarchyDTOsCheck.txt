@@ -1,0 +1,22 @@
+package com.openspace.manager.dto;
+
+public record CompanyRequest(String name) {}
+package com.openspace.manager.dto;
+
+public record CompanyResponse(Long id, String name) {}
+
+package com.openspace.manager.dto;
+
+public record OfficeRequest(String name, String address, Long companyId) {}
+
+package com.openspace.manager.dto;
+
+public record OfficeResponse(Long id, String name, String address, Long companyId) {}
+
+package com.openspace.manager.dto;
+
+public record FloorRequest(String name, Integer levelNumber, String mapImageUrl, Long officeId) {}
+
+package com.openspace.manager.dto;
+
+public record FloorResponse(Long id, String name, Integer levelNumber, String mapImageUrl, Long officeId) {}

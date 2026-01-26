@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: manager-deployment
+  labels:
+    app: manager
+spec:
+  replicas: 2 # Escalabilidad horizontal: 2 réplicas por defecto
+  selector:
+    matchLabels:
+      app: manager
+  template:
+    metadata:
+      labels:
+        app: manager
+    spec:
+      containers:
+        - name: manager
+          image: openspace/manager:latest # Asegúrate de construir esta imagen
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            # Apuntamos a los servicios de K8s (definidos más abajo)
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://postgres-service:5432/openspace_db
+            - name: SPRING_DATASOURCE_USERNAME
+              value: admin
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: password123
+            - name: SPRING_DATA_REDIS_HOST
+              value: redis-service
+            - name: SPRING_RABBITMQ_HOST
+              value: rabbitmq-service
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "1024Mi"
+              cpu: "1000m"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: manager-service
+spec:
+  type: LoadBalancer # Expone IP externa (o NodePort/ClusterIP según entorno)
+  selector:
+    app: manager
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080

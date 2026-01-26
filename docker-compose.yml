@@ -1,6 +1,5 @@
-
-
 services:
+  # Base de datos principal
   postgres:
     image: postgres:16-alpine
     container_name: openspace-db
@@ -13,6 +12,71 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: always
+    networks:
+      - openspace-net
+
+  # Cache distribuida y Lock Service
+  redis:
+    image: redis:alpine
+    container_name: openspace-redis
+    ports:
+      - "6379:6379"
+    restart: always
+    networks:
+      - openspace-net
+
+  # Message Broker para Event-Driven Architecture
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: openspace-rabbitmq
+    ports:
+      - "5672:5672"   # AMQP protocol
+      - "15672:15672" # Management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: user
+      RABBITMQ_DEFAULT_PASS: password
+    restart: always
+    networks:
+      - openspace-net
+
+  # Tracing distribuido
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: openspace-zipkin
+    ports:
+      - "9411:9411"
+    networks:
+      - openspace-net
+
+  # Métricas
+  prometheus:
+    image: prom/prometheus
+    container_name: openspace-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml # Se necesitará crear este archivo
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+    networks:
+      - openspace-net
+
+  # Visualización de Métricas
+  grafana:
+    image: grafana/grafana
+    container_name: openspace-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    networks:
+      - openspace-net
+    depends_on:
+      - prometheus
 
 volumes:
   postgres_data:
+
+networks:
+  openspace-net:
+    driver: bridge

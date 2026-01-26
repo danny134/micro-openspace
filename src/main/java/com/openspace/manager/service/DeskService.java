@@ -7,6 +7,8 @@ import com.openspace.manager.repository.DeskRepository;
 import com.openspace.manager.repository.FloorRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,6 +27,7 @@ public class DeskService {
                 .collect(Collectors.toList());
     }
 
+    @Cacheable(value = "desksByFloor", key = "#floorId")
     public List<DeskResponse> getDesksByFloor(Long floorId) {
         return floorRepository.findById(floorId)
                 .map(floor -> floor.getDesks().stream()
@@ -33,6 +36,7 @@ public class DeskService {
                 .orElseThrow(() -> new EntityNotFoundException("Floor not found"));
     }
 
+    @CacheEvict(value = "desksByFloor", key = "#request.floorId()")
     public DeskResponse createDesk(DeskRequest request) {
         com.openspace.manager.model.Floor floor = floorRepository.findById(request.floorId())
                 .orElseThrow(() -> new EntityNotFoundException("Floor not found"));
@@ -54,6 +58,7 @@ public class DeskService {
         return mapToResponse(saved);
     }
 
+    @CacheEvict(value = "desksByFloor", allEntries = true)
     public DeskResponse updateDesk(Long id, DeskRequest request) {
         Desk desk = deskRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Desk not found"));
@@ -78,6 +83,7 @@ public class DeskService {
         return mapToResponse(updated);
     }
 
+    @CacheEvict(value = "desksByFloor", allEntries = true)
     public void deleteDesk(Long id) {
         if (!deskRepository.existsById(id)) {
             throw new EntityNotFoundException("Desk not found");
@@ -101,3 +107,5 @@ public class DeskService {
         );
     }
 }
+
+

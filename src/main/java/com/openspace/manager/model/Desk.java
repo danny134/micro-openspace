@@ -40,6 +40,9 @@ public class Desk {
 
     private Integer rotation; // Rotation in degrees
 
+    @Version
+    private Long version;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "floor_id")
     private Floor floor;

@@ -59,21 +59,64 @@ The system is designed to serve as a REST API for a frontend application (e.g., 
     -   `dto/`: Data Transfer Objects for API requests/responses (e.g., `DeskRequest`, `LoginRequest`).
     -   `security/`: JWT filters, UserDetails implementation.
 
-## **Getting Started**
+## **Getting Started (Local Development)**
 
-### 1. Prerequisites
-*   Docker Desktop running
-*   Java 17 SDK installed
+Como el proyecto utiliza una arquitectura de microservicios, la forma más sencilla de arrancar el backend en local (con tus propias bases de datos aisladas) es usar Docker Compose.
 
-### 2. Start Database
+### 1. Requisitos Previos
+*   Tener **Docker Desktop** o Docker Engine instalado y ejecutándose.
+*   Tener **Java 17** y Maven instalados (opcional si usas el wrapper `mvnw`).
+
+### 2. Arrancar la Infraestructura
+En la raíz del proyecto, ejecuta el siguiente comando para levantar la base de datos PostgreSQL, Redis, RabbitMQ, Zipkin, Prometheus y Grafana de golpe:
 ```bash
 docker-compose up -d
 ```
+*(Nota: El archivo `application.yml` está configurado por defecto para apuntar a `localhost` y a los puertos estándar expuestos por estos contenedores).*
 
-### 3. Run Application
+### 3. Ejecutar la Aplicación Spring Boot
+Con la infraestructura viva, arranca tu servidor Java:
 ```bash
 ./mvnw spring-boot:run
 ```
+
+---
+
+## **Deployment de Producción (Cloud - Free Tier)**
+
+Este proyecto está preparado para desplegarse en la nube **100% gratis** utilizando una combinación de servicios Serverless y PaaS. 
+
+La arquitectura en producción inyecta variables de entorno para reemplazar el `localhost` y apuntar a estos servicios en la nube:
+
+### 1. Enlaces a los Dashboards (Entorno de Producción)
+Si necesitas revisar el estado de la base de datos, ver los datos de Redis o reiniciar el backend, utiliza los siguientes enlaces:
+
+*   **🐘 Base de Datos Principal (PostgreSQL Serverless):**
+    Alojada en [Neon.tech](https://console.neon.tech/app/projects/silent-block-89958827?database=neondb)
+*   **⚡ Caché / Lock System (Redis Serverless):**
+    Alojado en [Upstash](https://console.upstash.com/redis/c4b47d8d-f8d2-44fd-97bf-495129b62d35?teamid=0)
+*   **🐇 Message Broker (RabbitMQ):**
+    Alojado en [CloudAMQP](https://api.cloudamqp.com/console/07edd504-8a4a-4e3a-a807-afeb928a129e/details)
+*   **☁️ Servidor del Backend (Spring Boot Web Service):**
+    Alojado y desplegado en [Render.com](https://dashboard.render.com/web/srv-d6gog3vkijhs73f1s78g/deploys/dep-d6gog4fkijhs73f1s820) *(Incluye los Logs en vivo del servidor)*
+
+### 2. Cómo replicar el despliegue desde cero
+Si por alguna razón se pierden los servicios actuales, estos son los pasos para levantarlo de nuevo en los mismos proveedores:
+
+1.  **Código fuente:** 
+    Asegúrate de que el repositorio en GitHub tenga el `Dockerfile` en el directorio raíz.
+2.  **Preparar los servicios satélite:**
+    Crea bases de datos gratuitas en Neon, Upstash y CloudAMQP. Extrae los credenciales de los paneles de control.
+3.  **Desplegar el Backend:**
+    Abre una cuenta en Render, crea un "Web Service", vincúlalo a este repositorio Git y elige el plan "Free" (0$/mes).
+4.  **Inyectar Secretos (.env):**
+    En la pestaña *Environment* de Render, inyecta las variables contenidas en el archivo `.env` del proyecto con tus credenciales actualizadas (sustituyendo las actuales):
+    *   `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`
+    *   `SPRING_REDIS_HOST`, `SPRING_REDIS_PORT`, `SPRING_REDIS_PASSWORD`, `SPRING_REDIS_SSL=true`
+    *   `SPRING_RABBITMQ_HOST`, `SPRING_RABBITMQ_PORT`, `SPRING_RABBITMQ_VIRTUAL_HOST`, `SPRING_RABBITMQ_USERNAME`, `SPRING_RABBITMQ_PASSWORD`, `SPRING_RABBITMQ_SSL_ENABLED=true`
+    *   `MANAGEMENT_TRACING_ENABLED=false` (Para evitar el colapso de RAM en el plan gratuito).
+
+---
 
 ## API Usage Flow (Quick Start)
 

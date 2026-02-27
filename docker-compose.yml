@@ -1,4 +1,24 @@
 services:
+  # Backend App Spring Boot
+  backend:
+    build: .
+    container_name: openspace-backend
+    ports:
+      - "8080:8080"
+    environment:
+      # Sobrescribimos apuntando a los nombres de los contenedores
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/openspace_db
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - MANAGEMENT_ZIPKIN_TRACING_ENDPOINT=http://zipkin:9411/api/v2/spans
+    depends_on:
+      - postgres
+      - redis
+      - rabbitmq
+      - zipkin
+    networks:
+      - openspace-net
+
   # Base de datos principal
   postgres:
     image: postgres:16-alpine

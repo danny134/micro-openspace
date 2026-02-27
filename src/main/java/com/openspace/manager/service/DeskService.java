@@ -10,12 +10,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class DeskService {
 
     private final DeskRepository deskRepository;
@@ -36,6 +38,7 @@ public class DeskService {
                 .orElseThrow(() -> new EntityNotFoundException("Floor not found"));
     }
 
+    @Transactional
     @CacheEvict(value = "desksByFloor", key = "#request.floorId()")
     public DeskResponse createDesk(DeskRequest request) {
         com.openspace.manager.model.Floor floor = floorRepository.findById(request.floorId())
@@ -58,6 +61,7 @@ public class DeskService {
         return mapToResponse(saved);
     }
 
+    @Transactional
     @CacheEvict(value = "desksByFloor", allEntries = true)
     public DeskResponse updateDesk(Long id, DeskRequest request) {
         Desk desk = deskRepository.findById(id)
@@ -83,6 +87,7 @@ public class DeskService {
         return mapToResponse(updated);
     }
 
+    @Transactional
     @CacheEvict(value = "desksByFloor", allEntries = true)
     public void deleteDesk(Long id) {
         if (!deskRepository.existsById(id)) {

@@ -1,5 +1,7 @@
 package com.openspace.manager.dto;
 
+import java.io.Serializable;
+
 public record DeskResponse(
     Long id,
     String code,
@@ -12,4 +14,4 @@ public record DeskResponse(
     Integer rotation,
     Boolean isActive,
     Long floorId
-) {}
+) implements Serializable {}

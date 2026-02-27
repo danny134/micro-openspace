@@ -7,9 +7,9 @@ spring:
   
   # Database Configuration
   datasource:
-    url: jdbc:postgresql://localhost:5432/openspace_db
-    username: admin
-    password: password123
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/openspace_db}
+    username: ${SPRING_DATASOURCE_USERNAME:admin}
+    password: ${SPRING_DATASOURCE_PASSWORD:password123}
     driver-class-name: org.postgresql.Driver
   
   # JPA / Hibernate
@@ -31,25 +31,30 @@ spring:
   # Redis Configuration
   data:
     redis:
-      host: localhost
-      port: 6379
+      host: ${SPRING_REDIS_HOST:localhost}
+      port: ${SPRING_REDIS_PORT:6379}
+      password: ${SPRING_REDIS_PASSWORD:}
+      ssl: ${SPRING_REDIS_SSL:false}
 
   # RabbitMQ Configuration
   rabbitmq:
-    host: localhost
-    port: 5672
-    username: user
-    password: password
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:user}
+    password: ${SPRING_RABBITMQ_PASSWORD:password}
+    virtual-host: ${SPRING_RABBITMQ_VIRTUAL_HOST:/}
+    ssl:
+      enabled: ${SPRING_RABBITMQ_SSL_ENABLED:false}
 
 # JWT Configuration (Change this secret in production!)
 security:
   jwt:
-    secret-key: 413F4428472B4B6250655368566D5970337336763979244226452948404D6351
+    secret-key: ${JWT_SECRET:413F4428472B4B6250655368566D5970337336763979244226452948404D6351}
     expiration-time: 86400000
 
 # Server Port
 server:
-  port: 8080
+  port: ${PORT:8080}
 
 # Observability (Actuator & Zipkin)
 management:
@@ -59,8 +64,9 @@ management:
         include: health,info,prometheus,metrics
   zipkin:
     tracing:
-      endpoint: http://localhost:9411/api/v2/spans
+      endpoint: ${MANAGEMENT_ZIPKIN_TRACING_ENDPOINT:http://localhost:9411/api/v2/spans}
   tracing:
+    enabled: ${MANAGEMENT_TRACING_ENABLED:true}
     sampling:
       probability: 1.0 # Sample 100% of requests (for demo/dev)
 
